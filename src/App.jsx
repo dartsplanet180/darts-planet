@@ -320,6 +320,38 @@ const QUESTIONS = [
       "Maik Kuivenhoven", "Charlie Manby", "Richard Veenstra", "Tom Bissell", "Mickey Mansell",
     ],
   },
+  {
+    date: "2026-11-30",
+    title: "Last 10 players to win the PDC Players Championship Finals",
+    answers: [
+      "Martin Schindler", "Luke Littler", "Luke Humphries", "Michael van Gerwen", "Peter Wright",
+      "Daryl Gurney", "Gary Anderson", "Phil Taylor", "Kevin Painter", "Paul Nicholson",
+    ],
+  },
+  {
+    date: "2026-12-03",
+    title: "Highest average across the 2026 World Darts Championship campaign",
+    answers: [
+      "Luke Littler", "Gian van Veen", "Gary Anderson", "Luke Humphries", "Danny Noppert",
+      "Justin Hood", "Michael van Gerwen", "William O’Connor", "Ross Smith", "Krzysztof Ratajski",
+    ],
+  },
+  {
+    date: "2026-12-04",
+    title: "Last 10 players Joe Cullen beat at the PDC World Darts Championship",
+    answers: [
+      "Bradley Brooks", "Wessel Nijman", "Ryan Searle", "Darren Penhall", "Damon Heta",
+      "Ricky Evans", "Jim Williams", "Jonny Clayton", "Wayne Jones", "Corey Cadby",
+    ],
+  },
+  {
+    date: "2026-12-05",
+    title: "Most recent players to hit a 170 finish at the PDC World Darts Championship",
+    answers: [
+      "Luke Littler", "Gian van Veen", "Gary Anderson", "Ryan Searle", "Nathan Aspinall",
+      "Luke Humphries", "James Wade", "Joe Cullen", "Krzysztof Ratajski", "Dirk van Duijvenbode",
+    ],
+  },
 ];
 
 /* ═════════ HELPERS ═════════ */
@@ -527,26 +559,27 @@ function TopTen({ q, onBack }) {
    Players in order, rank 1 → 150. A leading "=" means the SAME rank as the
    player above (a tie). Update LAST_UPDATED and this list whenever the
    Order of Merit changes. */
-const LAST_UPDATED = "As of: November 22, 2026. Updated after the Grand Slam of Darts.";
+const LAST_UPDATED = "As of: November 29, 2026. Updated after the Players Championship Finals.";
 const OOM_RAW = [
-  "Luke Littler", "Gian van Veen", "Gerwyn Price", "Luke Humphries", "Jonny Clayton", "Ross Smith",
-  "James Wade", "Michael van Gerwen", "Nathan Aspinall", "Wessel Nijman", "=Stephen Bunting",
-  "Josh Rock", "Ryan Searle", "Danny Noppert", "Chris Dobey", "Gary Anderson", "Luke Woodhouse",
-  "Jermaine Wattimena", "Krzysztof Ratajski", "Martin Schindler", "Kevin Doets", "Damon Heta",
-  "Dirk van Duijvenbode", "Rob Cross", "Cameron Menzies", "Ryan Joyce", "Andrew Gilding",
-  "Niels Zonneveld", "William O'Connor", "Niko Springer", "Daryl Gurney", "Dave Chisnall",
-  "Joe Cullen", "Ricardo Pietreczko", "Mike De Decker", "Peter Wright", "Michael Smith",
-  "Karel Sedlacek", "=Justin Hood", "Callan Rydz", "Jeffrey de Graaf", "Sebastian Bialecki",
-  "Gabriel Clemens", "=Ricky Evans", "James Hurrell", "Kim Huybrechts", "Brendan Dolan",
-  "Madars Razma", "Raymond van Barneveld", "Scott Williams", "Bradley Brooks", "Mensur Suljovic",
-  "Mickey Mansell", "Keane Barry", "Connor Scutt", "Alan Soutar", "Richard Veenstra", "=Ian White",
-  "Ritchie Edhouse", "Rob Owen", "Dimitri Van den Bergh", "Lukas Wenig", "Cristo Reyes",
-  "Max Hopp", "Nick Kenny", "Cam Crabtree", "Maik Kuivenhoven", "Martin Lukeman", "Ryan Meikle",
-  "Mario Vandenbogaerde", "Wesley Plaisier", "Tom Sykes", "Thibault Tricole", "Beau Greaves",
-  "Tom Bissell", "Adam Lipscombe", "Charlie Manby", "Darryl Pilgrim", "Tommy Morris", "Cor Dekker",
-  "Dominik Gruellich", "Christian Kist", "Andy Boulton", "Jim Long", "Joe Hunt", "Henry Coates",
-  "=Oskar Lukasiak", "Darius Labanauskas", "=Jimmy van Schie", "Thomas Lovely", "Leon Weber",
-  "Viktor Tingstrom", "Shane McGuirk", "Marvin van Velzen", "Alexander Merkx", "Owen Bates",
+  "Luke Littler", "Gian van Veen", "Gerwyn Price", "Luke Humphries", "Jonny Clayton",
+  "Michael van Gerwen", "Ross Smith", "James Wade", "Nathan Aspinall", "Stephen Bunting",
+  "Wessel Nijman", "Martin Schindler", "Josh Rock", "Ryan Searle", "Danny Noppert", "Chris Dobey",
+  "Kevin Doets", "Gary Anderson", "Luke Woodhouse", "Jermaine Wattimena", "Krzysztof Ratajski",
+  "Damon Heta", "Dirk van Duijvenbode", "Rob Cross", "Cameron Menzies", "Niels Zonneveld",
+  "Ryan Joyce", "Andrew Gilding", "William O'Connor", "Niko Springer", "Daryl Gurney",
+  "Joe Cullen", "Dave Chisnall", "Ricardo Pietreczko", "Mike De Decker", "Peter Wright",
+  "Michael Smith", "Karel Sedlacek", "=Justin Hood", "Jeffrey de Graaf", "Sebastian Bialecki",
+  "Callan Rydz", "Gabriel Clemens", "Kim Huybrechts", "James Hurrell", "Ricky Evans",
+  "Brendan Dolan", "Mickey Mansell", "Madars Razma", "Raymond van Barneveld", "Scott Williams",
+  "Bradley Brooks", "Mensur Suljovic", "Keane Barry", "Connor Scutt", "Alan Soutar",
+  "Richard Veenstra", "Ritchie Edhouse", "Ian White", "Rob Owen", "Maik Kuivenhoven",
+  "Cristo Reyes", "Max Hopp", "=Dimitri Van den Bergh", "Lukas Wenig", "Nick Kenny",
+  "Cam Crabtree", "Martin Lukeman", "Tommy Morris", "Ryan Meikle", "Mario Vandenbogaerde",
+  "Wesley Plaisier", "Beau Greaves", "Tom Sykes", "Thibault Tricole", "Tom Bissell",
+  "Adam Lipscombe", "Charlie Manby", "Darryl Pilgrim", "Cor Dekker", "Christian Kist",
+  "Dominik Gruellich", "Andy Boulton", "Joe Hunt", "Henry Coates", "Jim Long",
+  "Darius Labanauskas", "Oskar Lukasiak", "Jimmy van Schie", "Thomas Lovely", "Alexander Merkx",
+  "Leon Weber", "Viktor Tingstrom", "Shane McGuirk", "Marvin van Velzen", "Owen Bates",
   "Tavis Dudeney", "Adam Gawlas", "Jurjen van der Velde", "Greg Ritchie", "Jeffrey De Zwaan",
   "Kai Gotthardt", "Adam Paxton", "David Sharp", "Stephen Burton", "Chris Landman", "Mervyn King",
   "Benjamin Pratnemer", "Martijn Dragt", "Dennie Olde Kalter", "=Adam Warner", "Tyler Thorpe",
