@@ -1456,11 +1456,306 @@ function Darts501({ onBack }) {
   );
 }
 
+/* ═════════ CRICKET vs THE COMPUTER ═════════
+   Close 20, 19, 18, 17, 16, 15 and the bull (three marks each). Single = 1 mark,
+   double = 2, treble = 3 (bull: outer 1, inner 2). Once YOU have closed a number
+   and the computer hasn't, extra hits score points. Close everything while level
+   or ahead on points to win. After 12 rounds the higher score wins. */
+const CK_NUMS = [20, 19, 18, 17, 16, 15, 25]; // 25 = the bull
+const CK_MAX_ROUNDS = 12;
+const CK_CPU_SIGMA = 17; // how far the computer's darts stray from its target (pixels)
+const emptyMarks = () => Object.fromEntries(CK_NUMS.map((n) => [n, 0]));
+const ckSym = (m) => (m >= 3 ? "◎" : m === 2 ? "✕" : m === 1 ? "╱" : "");
+
+function ckHit(score) {
+  if (score.label === "Bull") return { n: 25, m: 2 };
+  if (score.label === "25") return { n: 25, m: 1 };
+  const g = /^([SDT])(\d+)$/.exec(score.label);
+  if (!g) return null;
+  const n = Number(g[2]);
+  if (n < 15) return null;
+  return { n, m: g[1] === "T" ? 3 : g[1] === "D" ? 2 : 1 };
+}
+
+// Apply a hit for player p (0 = you, 1 = computer). Returns new marks and points.
+function ckApply(st, p, hit) {
+  const marks = st.marks.map((x) => ({ ...x }));
+  const points = [...st.points];
+  const total = marks[p][hit.n] + hit.m;
+  marks[p][hit.n] = Math.min(3, total);
+  const extra = Math.max(0, total - 3);
+  if (extra > 0 && marks[1 - p][hit.n] < 3) points[p] += extra * hit.n;
+  return { marks, points };
+}
+const ckClosedAll = (marks) => CK_NUMS.every((n) => marks[n] >= 3);
+function ckWinner(st) {
+  for (const p of [0, 1]) if (ckClosedAll(st.marks[p]) && st.points[p] >= st.points[1 - p]) return p;
+  return null;
+}
+
+// Where the computer aims: score on numbers it owns if it is behind, otherwise close the highest open number
+function ckTarget(st) {
+  const cpu = st.marks[1], me = st.marks[0];
+  const scoring = CK_NUMS.filter((n) => cpu[n] >= 3 && me[n] < 3);
+  const open = CK_NUMS.filter((n) => cpu[n] < 3);
+  if (scoring.length && st.points[1] <= st.points[0]) return scoring[0];
+  if (open.length) return open[0];
+  return scoring[0] || 25;
+}
+function ckAimPoint(n) {
+  if (n === 25) return [B_CX, B_CY];
+  return polar((BR.trebleIn + BR.trebleOut) / 2, SECTORS.indexOf(n) * 18);
+}
+const gauss = () => {
+  let u = 0;
+  while (u === 0) u = Math.random();
+  return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * Math.random());
+};
+
+function Cricket({ onBack }) {
+  const [started, setStarted] = useState(false);
+  const [marks, setMarks] = useState([emptyMarks(), emptyMarks()]);
+  const [points, setPoints] = useState([0, 0]);
+  const [phase, setPhase] = useState("you"); // "you" | "cpu"
+  const [round, setRound] = useState(1);
+  const [turn, setTurn] = useState([]);
+  const [landings, setLandings] = useState([]);
+  const [turnOver, setTurnOver] = useState(false);
+  const [result, setResult] = useState(null); // { winner: 0 | 1 | null (draw) }
+  const [msg, setMsg] = useState(null);
+  const [aim, setAim] = useState(startAim);
+  const [cooling, setCooling] = useState(false);
+
+  const stRef = useRef({ marks: [emptyMarks(), emptyMarks()], points: [0, 0] });
+  const roundRef = useRef(1);
+  const doneRef = useRef(false);
+  const timers = useRef([]);
+  const coolTimer = useRef(null);
+  const svgRef = useRef(null);
+  const crossRef = useRef(null);
+  const aimRef = useRef(aim);
+  const posRef = useRef(startAim());
+  const art = useMemo(buildBoard, []);
+  const { wobble, speed } = DIFFS.hard;
+
+  const later = (fn, ms) => { timers.current.push(setTimeout(fn, ms)); };
+  useEffect(() => () => { timers.current.forEach(clearTimeout); clearTimeout(coolTimer.current); }, []);
+  useEffect(() => { aimRef.current = aim; }, [aim]);
+
+  // The crosshair wobbles around your aim point (same feel as the 501 game)
+  useEffect(() => {
+    if (!started) return undefined;
+    let raf;
+    const loop = (now) => {
+      const t = (now / 1000) * speed;
+      const a = aimRef.current;
+      const x = a.x + wobble * (0.65 * Math.sin(1.9 * t + 0.4) + 0.35 * Math.sin(4.3 * t + 1.1));
+      const y = a.y + wobble * (0.65 * Math.sin(1.5 * t + 2.0) + 0.35 * Math.sin(3.7 * t + 0.2));
+      posRef.current = { x, y };
+      crossRef.current?.setAttribute("transform", `translate(${x} ${y})`);
+      raf = requestAnimationFrame(loop);
+    };
+    raf = requestAnimationFrame(loop);
+    return () => cancelAnimationFrame(raf);
+  }, [started, wobble, speed]);
+
+  const sync = (st) => { stRef.current = st; setMarks(st.marks); setPoints(st.points); };
+  const finish = (winner) => { doneRef.current = true; setResult({ winner }); setMsg(null); };
+
+  const newGame = () => {
+    timers.current.forEach(clearTimeout); timers.current = []; clearTimeout(coolTimer.current);
+    doneRef.current = false; roundRef.current = 1;
+    sync({ marks: [emptyMarks(), emptyMarks()], points: [0, 0] });
+    setStarted(true); setPhase("you"); setRound(1); setTurn([]); setLandings([]); setTurnOver(false); setResult(null);
+    setMsg(null); setCooling(false); setAim(startAim());
+  };
+
+  const setAimFromPointer = (e) => {
+    if (phase !== "you" || turnOver || result) return;
+    const rect = svgRef.current.getBoundingClientRect();
+    const x = ((e.clientX - rect.left) * 440) / rect.width;
+    const y = ((e.clientY - rect.top) * 440) / rect.height;
+    setAim({ x: Math.max(0, Math.min(440, x)), y: Math.max(0, Math.min(440, y)) });
+  };
+
+  const throwDart = () => {
+    if (phase !== "you" || turnOver || cooling || result) return;
+    setCooling(true);
+    clearTimeout(coolTimer.current);
+    coolTimer.current = setTimeout(() => setCooling(false), 1000);
+    const p = posRef.current;
+    const x = p.x + (Math.random() - 0.5) * 3, y = p.y + (Math.random() - 0.5) * 3;
+    const s = dartScore(x, y);
+    const hit = ckHit(s);
+    let st = stRef.current, text = `${s.label} · no marks`;
+    if (hit) {
+      const before = st.points[0];
+      st = ckApply(st, 0, hit);
+      const gained = st.points[0] - before;
+      text = `${s.label} · ${hit.m} ${hit.m === 1 ? "mark" : "marks"} on ${hit.n === 25 ? "the bull" : hit.n}${gained ? ` · +${gained} pts` : ""}`;
+    }
+    sync(st);
+    setLandings((l) => [...l, { x, y }]);
+    const t = [...turn, s.label];
+    setTurn(t);
+    setMsg(text);
+    const w = ckWinner(st);
+    if (w !== null) finish(w);
+    else if (t.length === 3) setTurnOver(true);
+  };
+
+  // The computer throws its three darts one by one, then it is your turn again
+  const cpuTurn = () => {
+    setPhase("cpu"); setTurnOver(false); setTurn([]); setLandings([]); setMsg("The computer is throwing…");
+    let st = stRef.current;
+    [0, 1, 2].forEach((k) => later(() => {
+      if (doneRef.current) return;
+      const [tx, ty] = ckAimPoint(ckTarget(st));
+      const x = tx + gauss() * CK_CPU_SIGMA, y = ty + gauss() * CK_CPU_SIGMA;
+      const s = dartScore(x, y);
+      const hit = ckHit(s);
+      if (hit) st = ckApply(st, 1, hit);
+      sync(st);
+      setLandings((l) => [...l, { x, y, c: "#ef4444" }]);
+      setTurn((t) => [...t, s.label]);
+      const w = ckWinner(st);
+      if (w !== null) finish(w);
+    }, 900 * (k + 1)));
+    later(() => {
+      if (doneRef.current) return;
+      roundRef.current += 1;
+      if (roundRef.current > CK_MAX_ROUNDS) {
+        const [a, b] = stRef.current.points;
+        finish(a > b ? 0 : b > a ? 1 : null);
+        return;
+      }
+      setRound(roundRef.current); setPhase("you"); setTurn([]); setLandings([]); setMsg(null); setAim(startAim());
+    }, 900 * 4);
+  };
+
+  if (!started) {
+    return (
+      <div className="mx-auto w-full max-w-xl px-4 py-10">
+        <h1 className="text-center text-4xl font-black">Cricket</h1>
+        <p className="mt-3 text-center text-stone-400">Beat the computer at the classic pub game.</p>
+        <div className="mt-6 space-y-3 rounded-xl border-2 border-stone-700 bg-stone-900 p-5 text-sm text-stone-300">
+          <p><b className="text-stone-50">The numbers:</b> 20, 19, 18, 17, 16, 15 and the bull.</p>
+          <p><b className="text-stone-50">Marks:</b> a single is 1 mark, a double 2, a treble 3. Three marks closes a number.</p>
+          <p><b className="text-stone-50">Scoring:</b> once you've closed a number and the computer hasn't, every extra hit scores its value.</p>
+          <p><b className="text-stone-50">Winning:</b> close all seven numbers while level or ahead on points. After 12 rounds the higher score wins.</p>
+          <p><b className="text-stone-50">Aim:</b> tap the board, then press THROW when the crosshair is on target. You throw first.</p>
+        </div>
+        <button onClick={newGame} className="mt-6 w-full rounded-xl bg-red-600 px-4 py-4 text-xl font-black text-white hover:bg-red-500">Start game</button>
+      </div>
+    );
+  }
+
+  const mine = phase === "you";
+  return (
+    <div className="mx-auto w-full max-w-md px-4 py-4">
+      <style>{CELEBRATE_CSS}</style>
+      <p className="text-center text-xs font-semibold uppercase tracking-widest text-stone-400">
+        Round {Math.min(round, CK_MAX_ROUNDS)} of {CK_MAX_ROUNDS} · {result ? "game over" : mine ? "your turn" : "computer's turn"}
+      </p>
+
+      <div className="mt-2 rounded-xl border-2 border-stone-700 bg-stone-900 px-3 py-2">
+        <div className="grid grid-cols-3 text-center">
+          <div>
+            <p className={`text-xs font-semibold uppercase tracking-widest ${mine && !result ? "text-amber-400" : "text-stone-400"}`}>You</p>
+            <p className="text-2xl font-black text-stone-50">{points[0]}</p>
+          </div>
+          <div className="self-end text-xs text-stone-500">points</div>
+          <div>
+            <p className={`text-xs font-semibold uppercase tracking-widest ${!mine && !result ? "text-amber-400" : "text-stone-400"}`}>Computer</p>
+            <p className="text-2xl font-black text-stone-50">{points[1]}</p>
+          </div>
+        </div>
+        <div className="mt-1 border-t border-stone-800">
+          {CK_NUMS.map((n) => (
+            <div key={n} className="grid grid-cols-3 items-center border-b border-stone-800/60 text-center last:border-b-0">
+              <span className={`py-0.5 text-xl font-black ${marks[0][n] >= 3 ? "text-emerald-400" : "text-stone-100"}`} aria-label={`You: ${marks[0][n]} marks on ${n}`}>{ckSym(marks[0][n]) || "·"}</span>
+              <span className="text-sm font-bold text-amber-300">{n === 25 ? "BULL" : n}</span>
+              <span className={`py-0.5 text-xl font-black ${marks[1][n] >= 3 ? "text-red-400" : "text-stone-100"}`} aria-label={`Computer: ${marks[1][n]} marks on ${n}`}>{ckSym(marks[1][n]) || "·"}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div className="mt-2 grid grid-cols-3 gap-2 text-center">
+        {[0, 1, 2].map((i) => (
+          <div key={i} className="rounded-lg border-2 border-stone-700 bg-stone-900 py-1.5">
+            <span className={`text-base font-bold ${turn[i] ? (mine ? "text-stone-50" : "text-red-300") : "text-stone-600"}`}>{turn[i] || "–"}</span>
+          </div>
+        ))}
+      </div>
+      <p className="mt-1 min-h-[1.5rem] text-center text-sm font-bold text-amber-300" role="status">{msg}</p>
+
+      <div className="relative mx-auto mt-1 w-full max-w-[420px]">
+        <svg
+          ref={svgRef}
+          viewBox="0 0 440 440"
+          className="block w-full cursor-crosshair"
+          style={{ touchAction: "manipulation" }}
+          onPointerDown={setAimFromPointer}
+          role="img"
+          aria-label="Dartboard. Tap to choose where to aim."
+        >
+          {art}
+          {mine && <circle cx={aim.x} cy={aim.y} r="3" fill="#fbbf24" opacity="0.7" />}
+          {landings.map((l, i) => (
+            <circle key={i} cx={l.x} cy={l.y} r="4.5" fill={l.c || "#fafafa"} stroke="#0c0a09" strokeWidth="1.5" />
+          ))}
+          {mine && !result && (
+            <g ref={crossRef} transform={`translate(${aim.x} ${aim.y})`} pointerEvents="none">
+              <circle r="10" fill="none" stroke="#fbbf24" strokeWidth="2" />
+              <line x1="-16" x2="16" y1="0" y2="0" stroke="#fbbf24" strokeWidth="2" />
+              <line y1="-16" y2="16" x1="0" x2="0" stroke="#fbbf24" strokeWidth="2" />
+            </g>
+          )}
+        </svg>
+      </div>
+      <p className="mt-1 text-center text-xs text-stone-500">Tap the board to aim. Press THROW when the crosshair is on target.</p>
+
+      {turnOver && mine && !result ? (
+        <button onClick={cpuTurn} className="mt-3 w-full rounded-xl bg-stone-700 px-4 py-4 text-xl font-black text-white hover:bg-stone-600">Computer's turn →</button>
+      ) : (
+        <button
+          onClick={throwDart}
+          disabled={!mine || cooling || !!result}
+          className={`relative mt-3 w-full overflow-hidden rounded-xl px-4 py-4 text-xl font-black text-white ${cooling ? "bg-red-950" : "bg-red-600 hover:bg-red-500 active:bg-red-700"} ${!mine || result ? "opacity-50" : ""}`}
+        >
+          {cooling && <span className="absolute inset-y-0 left-0 bg-red-600" style={{ animation: "coolFill 1s linear forwards" }} />}
+          <span className="relative">THROW</span>
+        </button>
+      )}
+
+      {result && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
+          <div className={`w-full max-w-sm rounded-2xl border-2 bg-stone-900 p-8 text-center shadow-2xl ${result.winner === 0 ? "border-emerald-500" : result.winner === 1 ? "border-red-500" : "border-amber-400"}`}>
+            <p className={`text-4xl font-black ${result.winner === 0 ? "text-emerald-400" : result.winner === 1 ? "text-red-400" : "text-amber-400"}`}>
+              {result.winner === 0 ? "You win!" : result.winner === 1 ? "Computer wins" : "It's a draw"}
+            </p>
+            <p className="mt-2 text-xl font-bold">{points[0]} – {points[1]}</p>
+            <p className="mt-1 text-stone-300">
+              Numbers closed: you {CK_NUMS.filter((n) => marks[0][n] >= 3).length}/7 · computer {CK_NUMS.filter((n) => marks[1][n] >= 3).length}/7
+            </p>
+            <div className="mt-6 flex flex-col gap-2">
+              <button onClick={newGame} className="rounded-lg bg-emerald-600 px-5 py-2.5 font-semibold text-white hover:bg-emerald-500">Play again</button>
+              <button onClick={onBack} className="rounded-lg border border-stone-600 px-5 py-2 font-semibold text-stone-300 hover:bg-stone-800">Back to menu</button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
 const GAMES = [
   { id: "top-10", name: "The Top 10", blurb: "Name all 10. Three lives. No misses = a whitewash!", live: true },
   { id: "higher-lower", name: "Higher or Lower", blurb: "Order of Merit: is the next player ranked higher or lower?", live: true },
   { id: "lineup", name: "Line Them Up", blurb: "Put 5 players in Order of Merit order. Three lives.", live: true },
   { id: "darts501", name: "501", blurb: "Play a full leg of darts. Solo or two players on one screen.", live: true },
+  { id: "cricket", name: "Cricket", blurb: "Beat the computer: close 15 to 20 and the bull, and score on the rest.", live: true },
   { id: "guess-player", name: "Guess the Player", blurb: "Coming soon", live: false },
 ];
 
@@ -1734,12 +2029,13 @@ export default function App() {
                 <button onClick={back} className="rounded bg-stone-950/80 px-2 py-1 text-sm text-stone-300 hover:text-white">← Back</button>
               </header>
             )}
-            {screen === "menu" && <MainMenu onPlay={(id) => setScreen({ "higher-lower": "higherlower", "guess-player": "guessplayer", lineup: "lineup", darts501: "darts501" }[id] || "questions")} />}
+            {screen === "menu" && <MainMenu onPlay={(id) => setScreen({ "higher-lower": "higherlower", "guess-player": "guessplayer", lineup: "lineup", darts501: "darts501" , cricket: "cricket" }[id] || "questions")} />}
             {screen === "questions" && <QuestionMenu onPick={(q) => { setQuestion(q); setScreen("game"); }} />}
             {screen === "higherlower" && <HigherLower onBack={() => setScreen("menu")} />}
             {screen === "guessplayer" && <GuessPlayer onBack={() => setScreen("menu")} />}
             {screen === "lineup" && <LineUp onBack={() => setScreen("menu")} />}
             {screen === "darts501" && <Darts501 onBack={() => setScreen("menu")} />}
+            {screen === "cricket" && <Cricket onBack={() => setScreen("menu")} />}
             {screen === "game" && <TopTen key={question.date} q={question} onBack={() => setScreen("questions")} />}
           </>
         )}
