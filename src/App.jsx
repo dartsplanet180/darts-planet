@@ -352,6 +352,22 @@ const QUESTIONS = [
       "Luke Humphries", "James Wade", "Joe Cullen", "Krzysztof Ratajski", "Dirk van Duijvenbode",
     ],
   },
+  {
+    date: "2026-12-07",
+    title: "Last 10 players Ricky Evans beat at the PDC World Championship",
+    answers: [
+      "James Wade", "Man Lok Leung", "Dave Chisnall", "Gordon Mathers", "Nathan Aspinall",
+      "Simon Adams", "Fallon Sherrock", "Nitin Kumar", "Mickey Mansell", "Mark McGeeney",
+    ],
+  },
+  {
+    date: "2026-12-08",
+    title: "Most recent PDC Major winners that currently don't hold a PDC Tour Card or will lose it at the end of the 2026 PDC World Championship",
+    answers: [
+      "Dimitri Van den Bergh", "José de Sousa", "Phil Taylor", "Adrian Lewis", "Simon Whitlock",
+      "Robert Thornton", "Kevin Painter", "Paul Nicholson", "Colin Osborne", "John Part",
+    ],
+  },
 ];
 
 /* ═════════ HELPERS ═════════ */
