@@ -364,8 +364,16 @@ const QUESTIONS = [
     date: "2026-12-08",
     title: "Most recent PDC Major winners that currently don't hold a PDC Tour Card or will lose it at the end of the 2026 PDC World Championship",
     answers: [
-      "Dimitri Van den Bergh", "José de Sousa", "Phil Taylor", "Adrian Lewis", "Simon Whitlock",
-      "Robert Thornton", "Kevin Painter", "Paul Nicholson", "Colin Osborne", "John Part",
+      "Dimitri Van den Bergh", "Simon Whitlock", "José de Sousa", "Phil Taylor", "Adrian Lewis",
+      "Robert Thornton", "Kevin Painter", "Scott Waites", "Paul Nicholson", "Colin Osborne",
+    ],
+  },
+  {
+    date: "2026-12-09",
+    title: "Last 10 players to beat Luke Littler in a ranked PDC event while also having a higher average than Littler",
+    answers: [
+      "Jermaine Wattimena", "Krzysztof Ratajski", "Luke Woodhouse", "Jonny Clayton", "Brendan Dolan",
+      "Matt Campbell", "Gian van Veen", "Rob Cross", "Dylan Slevin", "Ian White",
     ],
   },
 ];
