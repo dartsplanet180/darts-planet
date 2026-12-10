@@ -376,6 +376,14 @@ const QUESTIONS = [
       "Matt Campbell", "Gian van Veen", "Rob Cross", "Dylan Slevin", "Ian White",
     ],
   },
+  {
+    date: "2026-12-10",
+    title: "Last 10 players to hit a nine-darter at the PDC World Championship",
+    answers: [
+      "Damon Heta", "Christian Kist", "Michael Smith", "Gerwyn Price", "Darius Labanauskas",
+      "William Borland", "James Wade", "Gary Anderson", "Kyle Anderson", "Terry Jenkins",
+    ],
+  },
 ];
 
 /* ═════════ HELPERS ═════════ */
@@ -1780,7 +1788,6 @@ const GAMES = [
   { id: "lineup", name: "Line Them Up", blurb: "Put 5 players in Order of Merit order. Three lives.", live: true },
   { id: "darts501", name: "501", blurb: "Play a full leg of darts. Solo or two players on one screen.", live: true },
   { id: "cricket", name: "Cricket", blurb: "Beat the computer: close 15 to 20 and the bull, and score on the rest.", live: true },
-  { id: "guess-player", name: "Guess the Player", blurb: "Coming soon", live: false },
 ];
 
 function Card({ title, sub, onClick, disabled }) {
