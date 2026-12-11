@@ -384,6 +384,14 @@ const QUESTIONS = [
       "William Borland", "James Wade", "Gary Anderson", "Kyle Anderson", "Terry Jenkins",
     ],
   },
+  {
+    date: "2026-12-11",
+    title: "Last 10 players to win the opening game of a PDC World Championship",
+    answers: [
+      "Arno Merk", "Thibault Tricole", "Kevin Doets", "Mickey Mansell", "Ritchie Edhouse",
+      "Steve West", "Jelle Klaasen", "Jeffrey de Zwaan", "Steve Beaton", "Kevin Painter",
+    ],
+  },
 ];
 
 /* ═════════ HELPERS ═════════ */
@@ -452,6 +460,41 @@ function SearchBox({ onPick, disabled, exclude, options = PLAYERS }) {
 }
 
 /* ═════════ THE GAME ═════════ */
+/* ═════════ SHARE BUTTON (used by every game) ═════════
+   On phones it opens the share sheet; on a computer it copies the text. Nothing is sent to us. */
+function ShareButton({ text }) {
+  const [state, setState] = useState("idle"); // idle | copied | shared | failed
+  const settle = (st) => { setState(st); setTimeout(() => setState("idle"), 2200); };
+  const copy = async (full) => {
+    try { await navigator.clipboard.writeText(full); settle("copied"); }
+    catch {
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = full; ta.style.position = "fixed"; ta.style.opacity = "0";
+        document.body.appendChild(ta); ta.select();
+        const ok = document.execCommand("copy");
+        document.body.removeChild(ta);
+        settle(ok ? "copied" : "failed");
+      } catch { settle("failed"); }
+    }
+  };
+  const share = async () => {
+    const full = `${text}\nhttps://oneeighty.games`;
+    const mobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+    if (mobile && navigator.share) {
+      try { await navigator.share({ text: full }); settle("shared"); }
+      catch (e) { if (e && e.name === "AbortError") return; await copy(full); }
+    } else {
+      await copy(full);
+    }
+  };
+  return (
+    <button type="button" onClick={share} className="rounded-lg border border-amber-400/70 px-5 py-2 font-semibold text-amber-300 hover:bg-stone-800">
+      {state === "copied" ? "✓ Copied to clipboard" : state === "shared" ? "✓ Shared" : state === "failed" ? "Couldn't copy" : "📤 Share result"}
+    </button>
+  );
+}
+
 function TopTen({ q, onBack }) {
   const [found, setFound] = useState(new Set());
   const [tried, setTried] = useState(new Set());
@@ -465,6 +508,7 @@ function TopTen({ q, onBack }) {
   const perfect = won && lives === 3; // no wrong answers = whitewash
   const lost = lives === 0;
   const over = won || lost;
+  const shareText = `ONEEIGHTY.GAMES · The Top 10 · ${formatDate(q.date)}\n${q.answers.map((a) => (a === null ? "⬜" : found.has(a) ? "🟩" : "⬛")).join("")} ${found.size}/${total}\n${"❤️".repeat(lives)}${"🖤".repeat(3 - lives)}${perfect ? "  🎯 Whitewash!" : ""}`;
 
   const guess = (name) => {
     setTried((s) => new Set(s).add(name));
@@ -567,6 +611,7 @@ function TopTen({ q, onBack }) {
                   View board
                 </button>
               )}
+              <ShareButton text={shareText} />
               <button onClick={onBack} className="rounded-lg border border-stone-600 px-5 py-2 font-semibold text-stone-300 hover:bg-stone-800">
                 Back to questions
               </button>
@@ -576,7 +621,8 @@ function TopTen({ q, onBack }) {
       )}
 
       {over && closed && (
-        <div className="mt-5 text-center">
+        <div className="mt-5 flex flex-col items-center gap-2">
+          <ShareButton text={shareText} />
           <button onClick={onBack} className="rounded-lg bg-emerald-600 px-5 py-2 font-semibold text-white hover:bg-emerald-500">
             Back to questions
           </button>
@@ -728,6 +774,7 @@ function HigherLower({ onBack }) {
             </p>
             <p className="mt-2 text-xl font-bold">Your streak: {score}</p>
             <div className="mt-6 flex flex-col gap-2">
+              <ShareButton text={`ONEEIGHTY.GAMES · Higher or Lower\nMy streak: ${score} 🔥${score >= best && score > 0 ? " (a new best!)" : ""}`} />
               <button onClick={() => setGame(newGame())} className="rounded-lg bg-emerald-600 px-5 py-2.5 font-semibold text-white hover:bg-emerald-500">Play again</button>
               <button onClick={onBack} className="rounded-lg border border-stone-600 px-5 py-2 font-semibold text-stone-300 hover:bg-stone-800">Back to menu</button>
             </div>
@@ -974,6 +1021,7 @@ function LineUp({ onBack }) {
               ))}
             </ol>
             <div className="mt-6 flex flex-col gap-2">
+              <ShareButton text={`ONEEIGHTY.GAMES · Line Them Up\nRounds cleared: ${cleared} 📊`} />
               <button onClick={restart} className="rounded-lg bg-emerald-600 px-5 py-2.5 font-semibold text-white hover:bg-emerald-500">Play again</button>
               <button onClick={onBack} className="rounded-lg border border-stone-600 px-5 py-2 font-semibold text-stone-300 hover:bg-stone-800">Back to menu</button>
             </div>
@@ -1323,6 +1371,9 @@ function Darts501({ onBack }) {
   const act = bull ? bull.who : cur;
   const hint = remaining <= 40 && remaining % 2 === 0 ? `Double ${remaining / 2} to win` : remaining === 50 ? "Bullseye to win" : null;
   const nine = winner !== null && legDarts[winner] === 9;
+  const share501 = winner === null ? "" : two
+    ? `ONEEIGHTY.GAMES · 501${bestOf > 1 ? ` (best of ${bestOf})` : ""}\n⚔️ ${name(winner)} beat ${name(1 - winner)}${bestOf > 1 ? ` ${legsWon[winner]}–${legsWon[1 - winner]}` : ` in ${legDarts[winner]} darts`}\n3-dart averages: ${avgOf(stats[0]).toFixed(1)} v ${avgOf(stats[1]).toFixed(1)}`
+    : `ONEEIGHTY.GAMES · 501${bestOf > 1 ? ` (${bestOf} legs)` : ""}\n🎯 ${nine ? "NINE-DARTER!" : bestOf > 1 ? `${stats[0].darts} darts over ${bestOf} legs` : `Finished in ${legDarts[0]} darts`}\n3-dart average ${avgOf(stats[0]).toFixed(1)} · 180s: ${stats[0].oneEighty}${stats[0].highFinish >= 100 ? ` · Highest finish ${stats[0].highFinish}` : ""}`;
   const bigFinish = finish >= 100;
   return (
     <div className="mx-auto w-full max-w-md px-4 py-4">
@@ -1474,6 +1525,7 @@ function Darts501({ onBack }) {
                 {!two && <p className="mt-1 text-stone-300">3-dart average: {avgOf(stats[0]).toFixed(1)} · Best leg: {best} {best === 1 ? "dart" : "darts"}</p>}
                 {two && bestOf === 1 && <p className="mt-1 text-stone-300">{name(1 - winner)} had {scores[1 - winner]} left.</p>}
                 <div className="mt-6 flex flex-col gap-2">
+                  <ShareButton text={share501} />
                   <button onClick={() => setShowStats(true)} className="rounded-lg bg-amber-400 px-5 py-2.5 font-bold text-stone-950 hover:bg-amber-300">Show stats</button>
                   <button onClick={() => choose(mode, bestOf)} className="rounded-lg bg-emerald-600 px-5 py-2.5 font-semibold text-white hover:bg-emerald-500">Play again</button>
                   <button onClick={() => { setMode(null); setPick(null); }} className="rounded-lg border border-stone-600 px-5 py-2 font-semibold text-stone-300 hover:bg-stone-800">Change mode</button>
@@ -1772,6 +1824,7 @@ function Cricket({ onBack }) {
               Numbers closed: you {CK_NUMS.filter((n) => marks[0][n] >= 3).length}/7 · computer {CK_NUMS.filter((n) => marks[1][n] >= 3).length}/7
             </p>
             <div className="mt-6 flex flex-col gap-2">
+              <ShareButton text={`ONEEIGHTY.GAMES · Cricket vs the computer\n${result.winner === 0 ? "🏆 I won" : result.winner === 1 ? "🤖 The computer won" : "🤝 A draw"} ${points[0]}–${points[1]}\nNumbers closed: ${CK_NUMS.filter((n) => marks[0][n] >= 3).length}/7`} />
               <button onClick={newGame} className="rounded-lg bg-emerald-600 px-5 py-2.5 font-semibold text-white hover:bg-emerald-500">Play again</button>
               <button onClick={onBack} className="rounded-lg border border-stone-600 px-5 py-2 font-semibold text-stone-300 hover:bg-stone-800">Back to menu</button>
             </div>
