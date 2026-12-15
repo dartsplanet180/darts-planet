@@ -117,6 +117,7 @@ const PLAYERS = [
   "Pero Ljubic", "Christopher Wickenden", "Johan Engstrom", "Nandor Major", "Marcel Hausotter",
   "Jack Aldridge", "Archie Self",
   "Anton Ostlund",
+  "Kaya Baysal", "Kam Weng Cheng", "Jack Drayton", "Jose Marques", "Fred Krueger", "Ryuta Arihara", "Dawid Herberg", "András Borbély", "Brody Klinge", "Vicky Pruim", "Stef Kosters", "David Fidler", "Rudie van Staden", "Brayden Hall", "Lihao Wen", "Carl Wilson",
 ];
 
 /* ═════════ 2. QUESTIONS (one per day) ═════════
@@ -390,6 +391,22 @@ const QUESTIONS = [
     answers: [
       "Arno Merk", "Thibault Tricole", "Kevin Doets", "Mickey Mansell", "Ritchie Edhouse",
       "Steve West", "Jelle Klaasen", "Jeffrey de Zwaan", "Steve Beaton", "Kevin Painter",
+    ],
+  },
+  {
+    date: "2026-12-13",
+    title: "Last 10 different players to beat James Wade at the PDC World Darts Championship",
+    answers: [
+      "Beau Greaves", "Ricky Evans", "Jermaine Wattimena", "Matt Campbell", "Jim Williams",
+      "Michael Smith", "Stephen Bunting", "Steve Beaton", "Ryan Joyce", "Keegan Brown",
+    ],
+  },
+  {
+    date: "2026-12-15",
+    title: "Last 10 different players that represent a nation in Asia to win a game at the PDC World Darts Championship",
+    answers: [
+      "Haruki Muramatsu", "Paolo Nebrida", "Motomu Sakai", "Nitin Kumar", "Paul Lim",
+      "Alexis Toylo", "Lok Yin Lee", "Tomoyo Goto", "Man Lok Leung", "Seigo Asada",
     ],
   },
 ];
@@ -1990,7 +2007,7 @@ function Privacy() {
   const mail = <a className="text-emerald-400 underline" href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>;
   return (
     <InfoPage title="Privacy Policy">
-      <p className="text-sm text-stone-500">Last updated: 21 October 2026</p>
+      <p className="text-sm text-stone-500">Last updated: 15 December 2026</p>
       <p>
         This Privacy Policy explains how {SITE_NAME} ("we", "us", "the site") handles information when you visit and
         play our free darts trivia games. By using the site you agree to this policy.
@@ -2021,6 +2038,14 @@ function Privacy() {
         clear it at any time in your browser settings. Third parties we use, such as advertising providers, may use
         cookies, local storage, device identifiers or similar technologies to operate their services. You can control
         or delete cookies in your browser settings.
+      </p>
+
+      <H>Share buttons</H>
+      <p>
+        When you tap "Share result", the site either opens your device's share menu or copies a short summary of your
+        result (for example a score and an emoji grid) to your clipboard. We do not receive this text, and we never
+        read what is already on your clipboard. Once you share it, it is handled by the app or person you send it to,
+        under their own privacy policies.
       </p>
 
       <H>Advertising</H>
