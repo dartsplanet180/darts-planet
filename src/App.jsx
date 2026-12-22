@@ -409,6 +409,30 @@ const QUESTIONS = [
       "Alexis Toylo", "Lok Yin Lee", "Tomoyo Goto", "Man Lok Leung", "Seigo Asada",
     ],
   },
+  {
+    date: "2026-12-20",
+    title: "10 highest ranked players in the PDC Order of Merit that were knocked out in the first round of the 2026 PDC World Darts Championship",
+    answers: [
+      "Gerwyn Price", "Jonny Clayton", "James Wade", "Josh Rock", "Chris Dobey",
+      "Cameron Menzies", "Mike De Decker", "Sebastian Bialecki", "Kim Huybrechts", "Peter Wright",
+    ],
+  },
+  {
+    date: "2026-12-21",
+    title: "Last 10 players from Nordic countries to win a game at the PDC World Darts Championship",
+    answers: [
+      "Cor Dekker", "Jeffrey de Graaf", "Andreas Harrysson", "Daniel Larsson", "Kim Viljanen",
+      "Per Laursen", "Jarkko Komula", "Jani Haavisto", "Petri Korte", "Magnus Caris",
+    ],
+  },
+  {
+    date: "2026-12-22",
+    title: "Last 10 players Callan Rydz has beaten at the World Darts Championship",
+    answers: [
+      "Nathan Aspinall", "Kaya Baysal", "Daryl Gurney", "Patrik Kovacs", "Rob Owen",
+      "Dimitri Van den Bergh", "Martin Schindler", "Romeo Grbavac", "Alan Soutar", "Brendan Dolan",
+    ],
+  },
 ];
 
 /* ═════════ HELPERS ═════════ */
@@ -1389,8 +1413,8 @@ function Darts501({ onBack }) {
   const hint = remaining <= 40 && remaining % 2 === 0 ? `Double ${remaining / 2} to win` : remaining === 50 ? "Bullseye to win" : null;
   const nine = winner !== null && legDarts[winner] === 9;
   const share501 = winner === null ? "" : two
-    ? `ONEEIGHTY.GAMES · 501${bestOf > 1 ? ` (best of ${bestOf})` : ""}\n⚔️ ${name(winner)} beat ${name(1 - winner)}${bestOf > 1 ? ` ${legsWon[winner]}–${legsWon[1 - winner]}` : ` in ${legDarts[winner]} darts`}\n3-dart averages: ${avgOf(stats[0]).toFixed(1)} v ${avgOf(stats[1]).toFixed(1)}`
-    : `ONEEIGHTY.GAMES · 501${bestOf > 1 ? ` (${bestOf} legs)` : ""}\n🎯 ${nine ? "NINE-DARTER!" : bestOf > 1 ? `${stats[0].darts} darts over ${bestOf} legs` : `Finished in ${legDarts[0]} darts`}\n3-dart average ${avgOf(stats[0]).toFixed(1)} · 180s: ${stats[0].oneEighty}${stats[0].highFinish >= 100 ? ` · Highest finish ${stats[0].highFinish}` : ""}`;
+    ? `ONEEIGHTY.GAMES · 501${bestOf > 1 ? ` (best of ${bestOf})` : ""}\n⚔️ ${name(winner)} beat ${name(1 - winner)}${bestOf > 1 ? ` ${legsWon[winner]}–${legsWon[1 - winner]}` : ` in ${legDarts[winner]} ${legDarts[winner] === 1 ? "dart" : "darts"}`}\n3-dart averages: ${avgOf(stats[0]).toFixed(1)} v ${avgOf(stats[1]).toFixed(1)}`
+    : `ONEEIGHTY.GAMES · 501${bestOf > 1 ? ` (${bestOf} legs)` : ""}\n🎯 ${nine ? "NINE-DARTER!" : bestOf > 1 ? `${stats[0].darts} darts over ${bestOf} legs` : `Finished in ${legDarts[0]} ${legDarts[0] === 1 ? "dart" : "darts"}`}\n3-dart average ${avgOf(stats[0]).toFixed(1)} · 180s: ${stats[0].oneEighty}${stats[0].highFinish >= 100 ? ` · Highest finish ${stats[0].highFinish}` : ""}`;
   const bigFinish = finish >= 100;
   return (
     <div className="mx-auto w-full max-w-md px-4 py-4">
